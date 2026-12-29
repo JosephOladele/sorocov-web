@@ -162,12 +162,22 @@ export function isDependency(path: string): boolean {
   );
 }
 
+/** Page-wide settings that change how coverage is computed. */
+export const options = {
+  /** Include lines from dependencies and the Rust toolchain. */
+  allFiles: false,
+};
+
 function probeHit(h: Hits | undefined, probe: number): boolean {
   const w = h?.words[Math.floor(probe / 32)] ?? 0;
   return (w & (1 << probe % 32)) !== 0;
 }
 
-export function lineCoverage(map: CoverageMap, hits: Map<number, Hits>, allFiles = false): ContractCoverage {
+export function lineCoverage(
+  map: CoverageMap,
+  hits: Map<number, Hits>,
+  allFiles = options.allFiles,
+): ContractCoverage {
   const h = hits.get(map.module_id);
   const files = new Map<string, LineMap>();
   const functions = new Map<string, FunctionCoverage>();
