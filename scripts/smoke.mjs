@@ -1,0 +1,32 @@
+// Runs the page's coverage code on the example fixture and checks it gives
+// the same answer as `sorocov report` (fixtures/example/wasm.lcov). Node 22.18+
+// strips TypeScript types itself, so this imports the source directly.
+import { readFileSync } from "node:fs";
+import { compare, lineCoverage, parseEvents, parseLcov, parseMap, ranges, totals } from "../web/src/coverage.ts";
+
+const dir = new URL("../fixtures/example/", import.meta.url);
+const read = (f) => readFileSync(new URL(f, dir), "utf8");
+
+const map = parseMap(read("counter.wasm.sorocov.json"));
+const hits = parseEvents(read("events.jsonl"));
+const wasm = lineCoverage(map, hits);
+const cli = parseLcov(read("wasm.lcov"));
+
+let failed = false;
+const check = (ok, msg) => {
+  console.log(`${ok ? "ok  " : "FAIL"} ${msg}`);
+  if (!ok) failed = true;
+};
+
+const file = wasm.files.find((f) => f.path === "counter/src/lib.rs");
+check(file !== undefined, "counter/src/lib.rs is in the report");
+const missed = [...file.lines].filter(([, v]) => !v).map(([n]) => n).sort((a, b) => a - b);
+check(ranges(missed) === "33, 51-55, 57-58", `not covered: ${ranges(missed)}`);
+const t = totals(wasm.files);
+check(t.hit === 25 && t.total === 33, `totals ${t.hit}/${t.total}`);
+
+// The page and the CLI must agree line for line.
+const diff = compare(wasm.files, cli).flatMap((f) => [...f.lines].filter(([, v]) => v === "only-a" || v === "only-b"));
+check(diff.length === 0, `page and CLI lcov agree (${diff.length} differing lines)`);
+
+if (failed) process.exit(1);
