@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="View sorocov coverage for Soroban contracts in the browser: annotated source, per-function blocks, and native vs WASM comparison. Nothing is uploaded." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>sorocov viewer</title>
+  </head>
+  <body>
+    <header>
+      <h1>sorocov <span>viewer</span></h1>
+      <p>Coverage for Soroban contracts, measured on the compiled WASM your tests run. Drop in what <a href="https://github.com/sorocov-labs/sorocov">sorocov</a> wrote. Files stay in your browser.</p>
+    </header>
+    <main>
+      <section class="inputs">
+        <label class="drop">
+          <strong>Coverage files</strong>
+          <span><code>*.sorocov.json</code> + <code>events.jsonl</code> or <code>test_snapshots/*.json</code>, and/or <code>lcov.info</code></span>
+          <input id="coverage-input" type="file" multiple accept=".json,.jsonl,.info,.lcov" />
+        </label>
+        <label class="drop">
+          <strong>Source folder</strong>
+          <span>Optional: your contract's directory, to show the code</span>
+          <input id="source-input" type="file" webkitdirectory multiple />
+        </label>
+        <div class="actions">
+          <button id="example" type="button">Load the example</button>
+          <button id="clear" type="button" class="secondary">Clear</button>
+        </div>
+      </section>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="output"></div>
+    </main>
+    <footer>
+      <a href="https://github.com/sorocov-labs/sorocov-web">Source</a> · Apache-2.0 · part of the Stellar Wave program
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
