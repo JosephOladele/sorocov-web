@@ -1,0 +1,47 @@
+name: Bug report
+description: Wrong numbers, a broken view, or a file the page can't read
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      description: Which part of sorocov? See the module map in CONTRIBUTING.md. Pick "Not sure" if you don't know.
+      options:
+        - "module:data — parsing maps, events and lcov (web/src/coverage.ts)"
+        - "module:views — tables, source view, styling (web/src/render.ts, style.css)"
+        - "module:compare — native vs WASM comparison"
+        - "module:inputs — how files and URLs get into the page (web/src/main.ts)"
+        - "module:dx — docs, fixtures, CI (docs/, fixtures/, scripts/, .github/)"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: For wrong numbers, say what sorocov report prints for the same files.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The files you loaded (attach them if you can) and what you clicked.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Browser and version, and the sorocov version that wrote the files
+    validations:
+      required: true
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/sorocov-labs/sorocov-web/blob/main/CODE_OF_CONDUCT.md).
+          required: true
