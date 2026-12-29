@@ -50,6 +50,15 @@ export function parseMap(text: string): CoverageMap {
   return map;
 }
 
+/**
+ * Decompresses gzip data with the platform's `DecompressionStream`
+ * (browsers and Node 18+), so CI artifacts like `lcov.info.gz` load as is.
+ */
+export async function gunzip(data: Blob | ArrayBuffer | Uint8Array): Promise<string> {
+  const blob = data instanceof Blob ? data : new Blob([data as BlobPart]);
+  return new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
 /** What a coverage file holds. */
 export type InputFormat = "map" | "lcov" | "events";
 
