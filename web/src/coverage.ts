@@ -53,8 +53,13 @@ export function parseMap(text: string): CoverageMap {
 /** What a coverage file holds. */
 export type InputFormat = "map" | "lcov" | "events";
 
-/** Works out what a coverage file is from its name. */
-export function detectFormat(name: string): InputFormat {
+/**
+ * Works out what a coverage file is from its content, with the file name
+ * as a fallback, so renamed files still load.
+ */
+export function detectFormat(name: string, text: string): InputFormat {
+  const first = text.trimStart().split("\n", 1)[0] ?? "";
+  if (/^(TN|SF):/.test(first)) return "lcov";
   if (name.endsWith(".sorocov.json")) return "map";
   if (name.endsWith(".lcov") || name.endsWith(".info")) return "lcov";
   return "events";
