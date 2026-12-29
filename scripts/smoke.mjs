@@ -2,7 +2,7 @@
 // the same answer as `sorocov report` (fixtures/example/wasm.lcov). Node 22.18+
 // strips TypeScript types itself, so this imports the source directly.
 import { readFileSync } from "node:fs";
-import { compare, detectFormat, lineCoverage, parseEvents, parseLcov, parseMap, ranges, totals } from "../web/src/coverage.ts";
+import { addMap, compare, detectFormat, lineCoverage, parseEvents, parseLcov, parseMap, ranges, totals } from "../web/src/coverage.ts";
 
 const dir = new URL("../fixtures/example/", import.meta.url);
 const read = (f) => readFileSync(new URL(f, dir), "utf8");
@@ -29,6 +29,12 @@ check(t.hit === 25 && t.total === 33, `totals ${t.hit}/${t.total}`);
 check(detectFormat("x.json", read("counter.wasm.sorocov.json")) === "map", "a map named x.json is a map");
 check(detectFormat("cov.txt", read("wasm.lcov")) === "lcov", "lcov named cov.txt is lcov");
 check(detectFormat("events.jsonl", read("events.jsonl")) === "events", "events.jsonl is events");
+
+// Loading the same map twice keeps one copy.
+const maps = [];
+addMap(maps, map);
+addMap(maps, parseMap(read("counter.wasm.sorocov.json")));
+check(maps.length === 1, `the example map loaded twice gives ${maps.length} map(s)`);
 
 // The page and the CLI must agree line for line.
 const diff = compare(wasm.files, cli).flatMap((f) => [...f.lines].filter(([, v]) => v === "only-a" || v === "only-b"));
