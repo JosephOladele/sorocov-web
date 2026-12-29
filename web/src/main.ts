@@ -7,6 +7,7 @@ import {
   addMap,
   compare,
   detectFormat,
+  gunzip,
   lineCoverage,
   options,
   parseEvents,
@@ -41,7 +42,13 @@ function say(message: string, isError = false) {
 
 async function readAll(input: HTMLInputElement): Promise<{ name: string; text: string }[]> {
   const files = [...(input.files ?? [])];
-  return Promise.all(files.map(async (f) => ({ name: f.webkitRelativePath || f.name, text: await f.text() })));
+  return Promise.all(
+    files.map(async (f) => {
+      const name = f.webkitRelativePath || f.name;
+      if (name.endsWith(".gz")) return { name: name.slice(0, -3), text: await gunzip(f) };
+      return { name, text: await f.text() };
+    }),
+  );
 }
 
 /** Loads one coverage file. Returns a warning, if there is one. */
