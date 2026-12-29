@@ -55,13 +55,17 @@ function addCoverageFile(name: string, text: string) {
 
 $<HTMLInputElement>("coverage-input").addEventListener("change", async (e) => {
   const input = e.target as HTMLInputElement;
-  try {
-    for (const f of await readAll(input)) addCoverageFile(f.name, f.text);
-    render();
-  } catch (err) {
-    say(String(err instanceof Error ? err.message : err), true);
+  const problems: string[] = [];
+  for (const f of await readAll(input)) {
+    try {
+      addCoverageFile(f.name, f.text);
+    } catch (err) {
+      problems.push(String(err instanceof Error ? err.message : err));
+    }
   }
   input.value = "";
+  render();
+  if (problems.length) say(problems.join(" · "), true);
 });
 
 $<HTMLInputElement>("source-input").addEventListener("change", async (e) => {
