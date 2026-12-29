@@ -2,7 +2,8 @@
 // the same answer as `sorocov report` (fixtures/example/wasm.lcov). Node 22.18+
 // strips TypeScript types itself, so this imports the source directly.
 import { readFileSync } from "node:fs";
-import { addMap, compare, detectFormat, lineCoverage, parseEvents, parseLcov, parseMap, ranges, totals } from "../web/src/coverage.ts";
+import { gzipSync } from "node:zlib";
+import { addMap, compare, detectFormat, gunzip, lineCoverage, parseEvents, parseLcov, parseMap, ranges, totals } from "../web/src/coverage.ts";
 
 const dir = new URL("../fixtures/example/", import.meta.url);
 const read = (f) => readFileSync(new URL(f, dir), "utf8");
@@ -35,6 +36,10 @@ const maps = [];
 addMap(maps, map);
 addMap(maps, parseMap(read("counter.wasm.sorocov.json")));
 check(maps.length === 1, `the example map loaded twice gives ${maps.length} map(s)`);
+
+// Gzipped inputs read back to the same text.
+const unzipped = await gunzip(gzipSync(read("events.jsonl")));
+check(unzipped === read("events.jsonl"), "gzipped events.jsonl reads back unchanged");
 
 // The page and the CLI must agree line for line.
 const diff = compare(wasm.files, cli).flatMap((f) => [...f.lines].filter(([, v]) => v === "only-a" || v === "only-b"));
