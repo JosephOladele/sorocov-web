@@ -60,6 +60,10 @@ export type InputFormat = "map" | "lcov" | "events";
 export function detectFormat(name: string, text: string): InputFormat {
   const first = text.trimStart().split("\n", 1)[0] ?? "";
   if (/^(TN|SF):/.test(first)) return "lcov";
+  // A map is one object with a numeric `sorocov` version and `probes`.
+  // Snapshots mention "sorocov" only as a symbol value, never as a key.
+  const head = text.trimStart().slice(0, 4096);
+  if (head.startsWith("{") && /"sorocov"\s*:\s*\d/.test(head) && /"probes"\s*:/.test(text)) return "map";
   if (name.endsWith(".sorocov.json")) return "map";
   if (name.endsWith(".lcov") || name.endsWith(".info")) return "lcov";
   return "events";
