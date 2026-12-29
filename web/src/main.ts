@@ -60,7 +60,7 @@ $<HTMLInputElement>("coverage-input").addEventListener("change", async (e) => {
     try {
       addCoverageFile(f.name, f.text);
     } catch (err) {
-      problems.push(String(err instanceof Error ? err.message : err));
+      problems.push(`${f.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   input.value = "";
