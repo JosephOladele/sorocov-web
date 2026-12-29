@@ -69,6 +69,15 @@ export function detectFormat(name: string, text: string): InputFormat {
   return "events";
 }
 
+/**
+ * Adds `map` to `maps` unless the same map is already there, so loading a
+ * file twice doesn't render it twice.
+ */
+export function addMap(maps: CoverageMap[], map: CoverageMap): void {
+  if (maps.some((m) => m.module_id === map.module_id && m.wasm_sha256 === map.wasm_sha256)) return;
+  maps.push(map);
+}
+
 /** Counter words for one contract, OR-ed across events. */
 export interface Hits {
   words: number[];
