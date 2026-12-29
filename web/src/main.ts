@@ -8,6 +8,7 @@ import {
   compare,
   detectFormat,
   lineCoverage,
+  options,
   parseEvents,
   parseLcov,
   parseMap,
@@ -78,6 +79,11 @@ $<HTMLInputElement>("source-input").addEventListener("change", async (e) => {
     if (/\.(rs|toml)$/.test(f.name)) state.sources.set(f.name, f.text);
   }
   input.value = "";
+  render();
+});
+
+$<HTMLInputElement>("all-files").addEventListener("change", (e) => {
+  options.allFiles = (e.target as HTMLInputElement).checked;
   render();
 });
 
