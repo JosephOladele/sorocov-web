@@ -1,0 +1,10 @@
+[default.extend-words]
+soroban = "soroban"
+Soroban = "Soroban"
+
+[default.extend-identifiers]
+flate2 = "flate2"
+
+[files]
+# Generated coverage data: mangled Rust symbols are not words.
+extend-exclude = ["fixtures/"]
