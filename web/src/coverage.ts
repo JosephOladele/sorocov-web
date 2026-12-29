@@ -71,11 +71,20 @@ export function detectFormat(name: string, text: string): InputFormat {
 
 /**
  * Adds `map` to `maps` unless the same map is already there, so loading a
- * file twice doesn't render it twice.
+ * file twice doesn't render it twice. Returns a warning when a different
+ * build has the same module id.
  */
-export function addMap(maps: CoverageMap[], map: CoverageMap): void {
-  if (maps.some((m) => m.module_id === map.module_id && m.wasm_sha256 === map.wasm_sha256)) return;
-  maps.push(map);
+export function addMap(maps: CoverageMap[], map: CoverageMap): string | undefined {
+  const i = maps.findIndex((m) => m.module_id === map.module_id);
+  if (i < 0) {
+    maps.push(map);
+    return undefined;
+  }
+  if (maps[i].wasm_sha256 === map.wasm_sha256) return undefined;
+  // Events only carry the module id, so two builds with one id can't be
+  // told apart. Keep the newer map.
+  maps[i] = map;
+  return `two different builds share module id ${map.module_id.toString(16).padStart(8, "0")}; kept the map loaded last`;
 }
 
 /** Counter words for one contract, OR-ed across events. */
