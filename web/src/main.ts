@@ -4,6 +4,7 @@ import {
   type CoverageMap,
   type FileCoverage,
   type Hits,
+  addMap,
   compare,
   detectFormat,
   lineCoverage,
@@ -42,15 +43,17 @@ async function readAll(input: HTMLInputElement): Promise<{ name: string; text: s
   return Promise.all(files.map(async (f) => ({ name: f.webkitRelativePath || f.name, text: await f.text() })));
 }
 
-function addCoverageFile(name: string, text: string) {
+/** Loads one coverage file. Returns a warning, if there is one. */
+function addCoverageFile(name: string, text: string): string | undefined {
   const format = detectFormat(name, text);
   if (format === "map") {
-    state.maps.push(parseMap(text));
+    return addMap(state.maps, parseMap(text));
   } else if (format === "lcov") {
     state.lcov.push({ name: name.split("/").pop() ?? name, files: parseLcov(text) });
   } else {
     parseEvents(text, state.hits);
   }
+  return undefined;
 }
 
 $<HTMLInputElement>("coverage-input").addEventListener("change", async (e) => {
@@ -58,7 +61,8 @@ $<HTMLInputElement>("coverage-input").addEventListener("change", async (e) => {
   const problems: string[] = [];
   for (const f of await readAll(input)) {
     try {
-      addCoverageFile(f.name, f.text);
+      const warning = addCoverageFile(f.name, f.text);
+      if (warning) problems.push(`${f.name}: ${warning}`);
     } catch (err) {
       problems.push(`${f.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
