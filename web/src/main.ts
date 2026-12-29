@@ -5,6 +5,7 @@ import {
   type FileCoverage,
   type Hits,
   compare,
+  detectFormat,
   lineCoverage,
   parseEvents,
   parseLcov,
@@ -42,9 +43,10 @@ async function readAll(input: HTMLInputElement): Promise<{ name: string; text: s
 }
 
 function addCoverageFile(name: string, text: string) {
-  if (name.endsWith(".sorocov.json")) {
+  const format = detectFormat(name, text);
+  if (format === "map") {
     state.maps.push(parseMap(text));
-  } else if (name.endsWith(".lcov") || name.endsWith(".info")) {
+  } else if (format === "lcov") {
     state.lcov.push({ name: name.split("/").pop() ?? name, files: parseLcov(text) });
   } else {
     parseEvents(text, state.hits);
